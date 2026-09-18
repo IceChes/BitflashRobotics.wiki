@@ -31,7 +31,7 @@ The library uses global error codes for packet validation. These codes are retur
 
 Checking if a packet has an error:
 ```arduino
-if(receiveAndAssign(&d, &return_code)){
+if(p_stream.receiveAndAssign(&d, &return_code)){
     if(return_code != GLOBAL_PACKET_ERROR_NONE){
         Serial.println("Got a garbled packet");
     }
@@ -40,7 +40,7 @@ if(receiveAndAssign(&d, &return_code)){
 
 Impulse reporting a garbled input packet to firefly:
 ```arduino
-if(receiveAndAssign(&d, &return_code)){
+if(p_stream.receiveAndAssign(&d, &return_code)){
     // code...
 } 
 else {
@@ -62,7 +62,7 @@ Semi-related, there is also another global alias for 0, but it is only used in i
 
 Used like this:
 ```arduino
-if(receiveAndAssign(&d, &return_code)){
+if(p_stream.receiveAndAssign(&d, &return_code)){
     if(d.payload == GLOBAL_INFO_DEVICE_READY){
         ready = true;
     }
@@ -205,7 +205,7 @@ Impulse can send the following packets to the host device:
 Example function for host:
 
 ```arduino
-if(receiveAndAssign(&d_impulse, &impulse_return_code, &impulse)){
+if(driver_stream.receiveAndAssign(&d_impulse, &impulse_return_code, &impulse)){
     if(d_impulse.command == IMPULSE_OUTBOUND_ERROR){
         Serial.println("Impulse reports error code: " + String(d_impulse.payload)); 
         // will print something like "Impulse reports error code: 2"
@@ -222,7 +222,7 @@ if(receiveAndAssign(&d_impulse, &impulse_return_code, &impulse)){
 Example function for host:
 
 ```arduino
-if(receiveAndAssign(&d_impulse, &impulse_return_code, &impulse)){
+if(driver_stream.receiveAndAssign(&d_impulse, &impulse_return_code, &impulse)){
     if(d_impulse.payload == GLOBAL_INFO_DEVICE_READY){
         impulse_ready = true;
     }
@@ -233,7 +233,7 @@ if(receiveAndAssign(&d_impulse, &impulse_return_code, &impulse)){
 
 ### Data Structures
 
-#### `PacketControls`
+#### `PacketControls` (Part of the PacketInput class)
 Internal structure used for accumulating incoming serial data.
 - `received_data`: The current byte being read.
 - `start_chain`: Boolean flag indicating if the start byte has been detected.
@@ -250,7 +250,7 @@ The finalized, validated packet data.
 ```arduino
 PacketData d;
 
-if(receiveAndAssign(&d, &return_code)){
+if(p_stream.receiveAndAssign(&d, &return_code)){
     // code
 }
 ```
@@ -266,12 +266,8 @@ Global configuration for the packet checker on the device running the code. For 
 #### `void assign(uint8_t _addr, uint8_t _max)`
 Configures the packet checker with the target device's address and its maximum allowed command value.
 
-#### `int packetBad(PacketControls _p)`
-A helper function that runs an unfinished packet through all validation checks (Address, Range, CRC). You should never use this function, it's a helper function to be used inside of `receiveAndAssign()`.
-- **Returns**: `GLOBAL_PACKET_ERROR_NONE` (0) on success, or the specific error code on failure.
-
-#### `bool receiveAndAssign(PacketData* _d, uint8_t* return_code, HardwareSerial* serialPort)`
-The primary function for receiving data. It parses incoming serial data into a packet.
+#### `bool receiveAndAssign(PacketData* _d, uint8_t* return_code, HardwareSerial* serialPort)` (Part of the PacketInput class)
+The primary function for receiving data. It parses incoming serial data from a datastream into a packet.
 - **Returns**: `true` if a valid packet is received and assigned to `_d`.
 - **Parameters**:
     - `_d`: Pointer to the `PacketData` struct to populate.
