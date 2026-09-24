@@ -31,7 +31,7 @@ The library uses global error codes for packet validation. These codes are retur
 
 Checking if a packet has an error:
 ```arduino
-if(p_stream.receiveAndAssign(&d, &return_code)){
+if(.receiveAndAssign(&d, &return_code)){
     if(return_code != GLOBAL_PACKET_ERROR_NONE){
         Serial.println("Got a garbled packet");
     }
@@ -40,11 +40,11 @@ if(p_stream.receiveAndAssign(&d, &return_code)){
 
 Impulse reporting a garbled input packet to firefly:
 ```arduino
-if(p_stream.receiveAndAssign(&d, &return_code)){
+if(firefly.receiveAndAssign(&d, &return_code)){
     // code...
 } 
 else {
-    sendPacket(FIREFLY_DEVICE_ADDRESS, IMPULSE_OUTBOUND_ERROR, return_code);
+    firefly.sendPacket(IMPULSE_OUTBOUND_ERROR, return_code);
 }
 ```
 
@@ -62,7 +62,7 @@ Semi-related, there is also another global alias for 0, but it is only used in i
 
 Used like this:
 ```arduino
-if(p_stream.receiveAndAssign(&d, &return_code)){
+if(host.receiveAndAssign(&d, &return_code)){
     if(d.payload == GLOBAL_INFO_DEVICE_READY){
         ready = true;
     }
@@ -87,7 +87,7 @@ Inexpensive, feature-rich motor driver module.
 Example function for host: 
 
 ```arduino
-sendPacket(IMPULSE_DEVICE_ID, IMPULSE_COMMAND_SET_CURVE, 3); //set curve to 3
+impulse.sendPacket(IMPULSE_COMMAND_SET_CURVE, 3); //set curve to 3
 ```
 **IMPULSE_COMMAND_SET_BRAKE** (Code: 1)
 - Tells Impulse if a stop command should mean to apply power to both terminals of the motor, or stop applying power. 
@@ -96,7 +96,7 @@ sendPacket(IMPULSE_DEVICE_ID, IMPULSE_COMMAND_SET_CURVE, 3); //set curve to 3
 Example function for host:
 
 ```arduino
-sendPacket(IMPULSE_DEVICE_ID, IMPULSE_COMMAND_SET_BRAKE, true); //turn on braking
+impulse.sendPacket(IMPULSE_COMMAND_SET_BRAKE, true); //turn on braking
 ```
 
 **IMPULSE_COMMAND_SET_FAIL_BRAKE** (Code: 2)
@@ -106,7 +106,7 @@ sendPacket(IMPULSE_DEVICE_ID, IMPULSE_COMMAND_SET_BRAKE, true); //turn on brakin
 Example function for host:
 
 ```arduino
-sendPacket(IMPULSE_DEVICE_ID, IMPULSE_COMMAND_SET_FAIL_BRAKE, false); //turn off failsafe braking
+impulse.sendPacket(IMPULSE_COMMAND_SET_FAIL_BRAKE, false); //turn off failsafe braking
 ```
 
 **IMPULSE_COMMAND_SET_BRAKE_TIMEOUT** (Code: 3)
@@ -116,7 +116,7 @@ sendPacket(IMPULSE_DEVICE_ID, IMPULSE_COMMAND_SET_FAIL_BRAKE, false); //turn off
 Example function for host:
 
 ```arduino
-sendPacket(IMPULSE_DEVICE_ID, IMPULSE_COMMAND_SET_BRAKE_TIMEOUT, 120); //brake after 120ms
+impulse.sendPacket(IMPULSE_COMMAND_SET_BRAKE_TIMEOUT, 120); //brake after 120ms
 ```
 
 **IMPULSE_COMMAND_SET_CHANNEL_X_MAXIMUM_SPEED** (Code: 4 + 5)
@@ -126,7 +126,7 @@ sendPacket(IMPULSE_DEVICE_ID, IMPULSE_COMMAND_SET_BRAKE_TIMEOUT, 120); //brake a
 Example function for host:
 
 ```arduino
-sendPacket(IMPULSE_DEVICE_ID, IMPULSE_COMMAND_SET_CHANNEL_2_MAXIMUM_SPEED, 127); //limit channel 2 to 50% throttle
+impulse.sendPacket(IMPULSE_COMMAND_SET_CHANNEL_2_MAXIMUM_SPEED, 127); //limit channel 2 to 50% throttle
 ```
 
 **IMPULSE_COMMAND_CHANNEL_X_FORWARDS** (Code: 6 + 7)
@@ -140,7 +140,7 @@ uint8_t motor_1_value;
 
 motor_1_value = filtered_throttle;
 
-sendPacket(IMPULSE_DEVICE_ID, IMPULSE_COMMAND_CHANNEL_1_FORWARDS, motor_1_value); //writes a value to motor 1 to move forward
+impulse.sendPacket(IMPULSE_COMMAND_CHANNEL_1_FORWARDS, motor_1_value); //writes a value to motor 1 to move forward
 ```
 
 **IMPULSE_COMMAND_CHANNEL_X_BACKWARDS** (Code: 8 + 9)
@@ -154,7 +154,7 @@ uint8_t motor_1_value;
 
 motor_1_value = reverse_throttle;
 
-sendPacket(IMPULSE_DEVICE_ID, IMPULSE_COMMAND_CHANNEL_1_BACKWARDS, motor_1_value); //writes a value to motor 1 to move back
+impulse.sendPacket(IMPULSE_COMMAND_CHANNEL_1_BACKWARDS, motor_1_value); //writes a value to motor 1 to move back
 ```
 
 **IMPULSE_COMMAND_CHANNEL_X_STOP** (Code: 10 + 11)
@@ -164,7 +164,7 @@ sendPacket(IMPULSE_DEVICE_ID, IMPULSE_COMMAND_CHANNEL_1_BACKWARDS, motor_1_value
 Example function for host:
 
 ```arduino
-sendPacket(IMPULSE_DEVICE_ID, IMPULSE_COMMAND_CHANNEL_2_STOP, 0); //stops motor 2 - the 0 payload is ignored by impulse
+impulse.sendPacket(IMPULSE_COMMAND_CHANNEL_2_STOP, 0); //stops motor 2 - the 0 payload is ignored by impulse
 ```
 
 **IMPULSE_COMMAND_STOP_ALL** (Code: 12)
@@ -174,7 +174,7 @@ sendPacket(IMPULSE_DEVICE_ID, IMPULSE_COMMAND_CHANNEL_2_STOP, 0); //stops motor 
 Example function for host:
 
 ```arduino
-sendPacket(IMPULSE_DEVICE_ID, IMPULSE_COMMAND_STOP_ALL, 0); //stops both motors - the 0 payload is ignored by impulse
+impulse.sendPacket(IMPULSE_COMMAND_STOP_ALL, 0); //stops both motors - the 0 payload is ignored by impulse
 ```
 
 **IMPULSE_COMMAND_RESET** (Code: 13)
@@ -190,7 +190,7 @@ Example function for host:
 
 ```arduino
 void setup(){
-    sendPacket(IMPULSE_DEVICE_ID, IMPULSE_COMMAND_RESET, 0); //reset impulse on host startup
+    impulse.sendPacket(IMPULSE_COMMAND_RESET, 0); //reset impulse on host startup
 }
 ```
 
@@ -205,7 +205,7 @@ Impulse can send the following packets to the host device:
 Example function for host:
 
 ```arduino
-if(driver_stream.receiveAndAssign(&d_impulse, &impulse_return_code, &impulse)){
+if(driver_stream.receiveAndAssign(&d_impulse, &impulse_return_code)){
     if(d_impulse.command == IMPULSE_OUTBOUND_ERROR){
         Serial.println("Impulse reports error code: " + String(d_impulse.payload)); 
         // will print something like "Impulse reports error code: 2"
@@ -222,7 +222,7 @@ if(driver_stream.receiveAndAssign(&d_impulse, &impulse_return_code, &impulse)){
 Example function for host:
 
 ```arduino
-if(driver_stream.receiveAndAssign(&d_impulse, &impulse_return_code, &impulse)){
+if(driver_stream.receiveAndAssign(&d_impulse, &impulse_return_code)){
     if(d_impulse.payload == GLOBAL_INFO_DEVICE_READY){
         impulse_ready = true;
     }
@@ -233,7 +233,7 @@ if(driver_stream.receiveAndAssign(&d_impulse, &impulse_return_code, &impulse)){
 
 ### Data Structures
 
-#### `PacketControls` (Part of the PacketInput class)
+#### `PacketControls` (Part of the DataStream class)
 Internal structure used for accumulating incoming serial data.
 - `received_data`: The current byte being read.
 - `start_chain`: Boolean flag indicating if the start byte has been detected.
@@ -250,7 +250,7 @@ The finalized, validated packet data.
 ```arduino
 PacketData d;
 
-if(p_stream.receiveAndAssign(&d, &return_code)){
+if(host.receiveAndAssign(&d, &return_code)){
     // code
 }
 ```
@@ -266,19 +266,16 @@ Global configuration for the packet checker on the device running the code. For 
 #### `void assign(uint8_t _addr, uint8_t _max)`
 Configures the packet checker with the target device's address and its maximum allowed command value.
 
-#### `bool receiveAndAssign(PacketData* _d, uint8_t* return_code, HardwareSerial* serialPort)` (Part of the PacketInput class)
-The primary function for receiving data. It parses incoming serial data from a datastream into a packet.
+#### `bool DataStream::receiveAndAssign(PacketData* _d, uint8_t* return_code)` (Part of the DataStream class)
+The primary function for receiving data. It parses incoming serial data from a device's serial port into a packet.
 - **Returns**: `true` if a valid packet is received and assigned to `_d`.
 - **Parameters**:
     - `_d`: Pointer to the `PacketData` struct to populate.
     - `return_code`: Pointer to an integer to store the status of the data collection.
-    - `serialPort`: (Optional) Pointer to a `HardwareSerial` port. Defaults to the standard `Serial` port.
 
-#### `uint8_t sendPacket(uint8_t _id, uint8_t _command, uint8_t _payload, HardwareSerial* serialPort)`
+#### `uint8_t DataStream::sendPacket(uint8_t _command, uint8_t _payload)` (Part of the DataStream class)
 Builds a complete packet (adding the start byte and calculating the CRC) and transmits it.
 - **Returns**: The CRC checksum of the sent packet.
 - **Parameters**:
-    - `_id`: Target device ID.
     - `_command`: Command to send.
     - `_payload`: Payload data.
-    - `serialPort`: (Optional) Pointer to a `HardwareSerial` port. Defaults to the standard `Serial` port.
