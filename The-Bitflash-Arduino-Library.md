@@ -261,6 +261,11 @@ Global configuration for the packet checker on the device running the code. For 
 - `address`: The target device address.
 - `command_maximum`: The maximum allowed value for the command byte.
 
+### Constructors
+
+#### `DataStream data_stream(uint8_t address, HardwareSerial port)`
+Creates an object (`data_stream` in this case) representing a connected device with an associated hardware address and optionally a HardwareSerial port. If no port is supplied, the default "Serial" port is used.
+
 ### Functions
 
 #### `void assign(uint8_t _addr, uint8_t _max)`
@@ -280,5 +285,32 @@ Builds a complete packet (adding the start byte and calculating the CRC) and tra
     - `_command`: Command to send.
     - `_payload`: Payload data.
 
-## Example Sketches
-See the examples folder in the BFR library section of the repository.
+## Examples
+See the examples folder in the BFR library section of the repository for full example sketches.
+
+### Initializing a new device and associated data struct on a HardwareSerial port
+
+```arduino
+HardwareSerial DeviceSerial(1);
+
+DataStream device(DEVICE_ADDRESS, &DeviceSerial);
+PacketData data;
+
+// 
+uint8_t return_code;
+```
+
+### Initializing a new device and associated data struct on the normal Serial port
+
+```arduino
+DataStream device(DEVICE_ADDRESS);
+PacketData data;
+```
+
+### Reading data from our initialized device
+
+```arduino
+
+while(DeviceSerial.available()){
+  if(receiveAndAssign(&data, 
+}
