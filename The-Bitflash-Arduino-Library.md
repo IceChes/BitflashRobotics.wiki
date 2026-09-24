@@ -279,3 +279,6 @@ Builds a complete packet (adding the start byte and calculating the CRC) and tra
 - **Parameters**:
     - `_command`: Command to send.
     - `_payload`: Payload data.
+
+## Example Sketches
+See the examples folder in the BFR library section of the repository.
